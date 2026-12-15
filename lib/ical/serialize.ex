@@ -73,7 +73,7 @@ defmodule ICal.Serialize do
       fn
         {key, %{params: params, value: v}}, acc when is_binary(key) ->
           param_string =
-            Enum.map(params, fn {key, v} -> [?;, key, ?=, value(v)] end)
+            Enum.map(params, fn {key, v} -> [?;, key, ?=, param_value(v)] end)
 
           acc ++ [key, param_string, ?:, v, ?\n]
 
@@ -88,7 +88,7 @@ defmodule ICal.Serialize do
     |> Enum.map(fn component ->
       Enum.map(component, fn
         {key, params, value} ->
-          param_ics = Enum.map(params, fn {key, value} -> [?;, key, ?=, value(value)] end)
+          param_ics = Enum.map(params, fn {key, value} -> [?;, key, ?=, param_value(value)] end)
           [key, param_ics, ?:, value, ?\n]
 
         line ->
@@ -130,7 +130,7 @@ defmodule ICal.Serialize do
   end
 
   def to_quoted_value(value) do
-    [?", escaped_quotes(value), ?"]
+    [?", encode_param_text(value), ?"]
   end
 
   # creates a conformant comma-separated list
@@ -140,7 +140,20 @@ defmodule ICal.Serialize do
     |> Enum.intersperse(",")
   end
 
-  def escaped_quotes(x) do
-    String.replace(x, ~S|"|, ~S|\"|)
+  # A parameter value as RFC 5545 section 3.2 writes it: in double quotes when it holds `,` `;` or `:` (a backslash is no escape there), with `^`, `"` and line breaks encoded as RFC 6868 (`^^`, `^'`, `^n`). A value that is not text goes through `value/1`.
+  # Limitation: the parser unquotes a quoted value but does not decode RFC 6868, so `^'` is read back as written.
+  def param_value(x) when is_binary(x) do
+    encoded = encode_param_text(x)
+
+    if String.contains?(encoded, [",", ";", ":"]), do: [?", encoded, ?"], else: encoded
+  end
+
+  def param_value(x), do: value(x)
+
+  defp encode_param_text(x) do
+    x
+    |> String.replace("^", "^^")
+    |> String.replace(~S|"|, "^'")
+    |> String.replace(["\r\n", "\n", "\r"], "^n")
   end
 end
