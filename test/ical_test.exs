@@ -7,7 +7,7 @@ defmodule ICalTest do
   @vendor "ICal Test"
 
   test "ICal.to_ics/1 of empty calendar" do
-    ics = %ICal{} |> ICal.to_ics() |> to_string()
+    ics = %ICal{} |> ICal.to_ics() |> Helper.unfold()
 
     assert ics == """
            BEGIN:VCALENDAR
@@ -20,7 +20,7 @@ defmodule ICalTest do
 
   test "ICal.to_ics/1 of empty calendar with nil values" do
     ics =
-      %ICal{scale: nil, version: nil, product_id: nil} |> ICal.to_ics() |> to_string()
+      %ICal{scale: nil, version: nil, product_id: nil} |> ICal.to_ics() |> Helper.unfold()
 
     assert ics == """
            BEGIN:VCALENDAR
@@ -31,7 +31,7 @@ defmodule ICalTest do
   end
 
   test "ICal.to_ics/1 of empty calendar with custom vendor" do
-    ics = %ICal{} |> ICal.set_vendor(@vendor) |> ICal.to_ics() |> to_string()
+    ics = %ICal{} |> ICal.set_vendor(@vendor) |> ICal.to_ics() |> Helper.unfold()
 
     assert ics == """
            BEGIN:VCALENDAR
@@ -43,7 +43,7 @@ defmodule ICalTest do
   end
 
   test "ICal.to_ics/1 of empty calendar with method" do
-    ics = %ICal{method: "REQUEST"} |> ICal.to_ics() |> to_string()
+    ics = %ICal{method: "REQUEST"} |> ICal.to_ics() |> Helper.unfold()
 
     assert ics == """
            BEGIN:VCALENDAR
@@ -388,7 +388,7 @@ defmodule ICalTest do
 
     assert calendar.__other_components == [expected]
 
-    serialized = ICal.to_ics(calendar) |> to_string()
+    serialized = ICal.to_ics(calendar) |> Helper.unfold()
     assert serialized == ics
   end
 

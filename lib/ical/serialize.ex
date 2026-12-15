@@ -1,11 +1,11 @@
 defmodule ICal.Serialize do
   @moduledoc false
 
-  # Escapes backslashes, commas, semicolons and newlines
+  # Escapes backslashes, commas, semicolons and newlines (LF, CRLF and a bare CR all become `\n`, so a value can never contain a raw line break)
   def value(x) when is_binary(x) do
     x
     |> String.replace(~r{([\\,;])}, "\\\\\\g{1}")
-    |> String.replace("\n", ~S"\n")
+    |> String.replace(["\r\n", "\n", "\r"], ~S"\n")
   end
 
   def value(x) when is_integer(x), do: Integer.to_string(x)
@@ -142,5 +142,46 @@ defmodule ICal.Serialize do
 
   def escaped_quotes(x) do
     String.replace(x, ~S|"|, ~S|\"|)
+  end
+
+  @max_line_octets 75
+
+  @doc """
+  Turns serialized iodata (lines ending in `\\n`) into a one-element iolist of RFC 5545 section 3.1 lines: each ends with CRLF, and lines longer than 75 octets are folded (CRLF and a space) without splitting a UTF-8 character.
+
+  Limitations: this relies on values holding no raw line break (`value/1` escapes them), as every `\\n` or `\\r\\n` is taken as a line end. It is one pass over the whole output, with a validity check of up to 3 prefixes per fold, so the cost is linear in its size. Text that is not valid UTF-8 is cut at 75 octets wherever that falls.
+  """
+  @spec crlf_and_fold(iodata()) :: iolist()
+  def crlf_and_fold(iodata) do
+    folded =
+      iodata
+      |> IO.iodata_to_binary()
+      |> String.split(~r/\r?\n/)
+      |> Enum.map_join("\r\n", &fold_line/1)
+
+    [folded]
+  end
+
+  defp fold_line(line) when byte_size(line) <= @max_line_octets, do: line
+
+  defp fold_line(line) do
+    {first, rest} = split_octets(line, @max_line_octets)
+    first <> fold_rest(rest)
+  end
+
+  # continuation lines start with a space, so they hold one octet less of content
+  defp fold_rest(""), do: ""
+
+  defp fold_rest(rest) do
+    {chunk, rest} = split_octets(rest, @max_line_octets - 1)
+    "\r\n " <> chunk <> fold_rest(rest)
+  end
+
+  # the longest start of `text` that is at most `max` octets and ends on a character boundary
+  defp split_octets(text, max) when byte_size(text) <= max, do: {text, ""}
+
+  defp split_octets(text, max) do
+    cut = Enum.find(max..1//-1, fn n -> String.valid?(binary_part(text, 0, n)) end) || max
+    {binary_part(text, 0, cut), binary_part(text, cut, byte_size(text) - cut)}
   end
 end

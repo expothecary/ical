@@ -61,9 +61,17 @@ defmodule ICal do
 
   The returned iodata can be written directly to a file, sent across the network,
   or turned into a string locally by passing the return value to `to_string/1`
+
+  Lines follow RFC 5545 section 3.1: each ends with CRLF, and lines longer than 75 octets are folded (CRLF and a space), never in the middle of a UTF-8 character. Limitations: this is always on, with no option to turn it off, and the result for one calendar or component is one binary inside a list rather than many small pieces. A list of components gives a list with the result of each.
   """
   @spec to_ics(t()) :: iolist()
-  defdelegate to_ics(calendar), to: ICal.Serialize.Calendar
+  def to_ics(components) when is_list(components), do: Enum.map(components, &to_ics/1)
+
+  def to_ics(calendar) do
+    calendar
+    |> ICal.Serialize.Calendar.to_ics()
+    |> ICal.Serialize.crlf_and_fold()
+  end
 
   @doc """
   Converts a string containing iCalendar data to an `%ICal{}` struct.

@@ -8,7 +8,7 @@ defmodule ICal.RecurrenceParsingTest do
       ics =
         Fixtures.recurrence_event()
         |> ICal.to_ics()
-        |> to_string()
+        |> ICal.Test.Helper.unfold()
 
       # Extract RRULE line for comparison (parameter order doesn't matter per RFC 5545)
       [rrule_line] = Regex.run(~r/RRULE:(.+)/, ics, capture: :all_but_first)
