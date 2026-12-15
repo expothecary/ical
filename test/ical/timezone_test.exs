@@ -4,24 +4,14 @@ defmodule ICal.TimezoneTest do
   alias ICal.Test.Fixtures
   alias ICal.Test.Helper
 
-  def rule_separator(["RRULE:FREQ=", _freq, _props, ?\n] = rrule, {cal, rrules}) do
-    {cal, rrules ++ [to_string(rrule)]}
-  end
-
-  def rule_separator(list, acc) when is_list(list) do
-    separate_rrules(list, acc)
-  end
-
-  def rule_separator(line, {cal, rrules}) do
-    {cal ++ [line], rrules}
-  end
-
   def separate_rrules(ics) do
-    separate_rrules(ics, {[], []})
-  end
+    {rrules, lines} =
+      ics
+      |> Helper.unfold()
+      |> String.split("\n", trim: true)
+      |> Enum.split_with(&String.starts_with?(&1, "RRULE:"))
 
-  def separate_rrules(ics, acc) do
-    Enum.reduce(ics, acc, &rule_separator/2)
+    {Enum.map_join(lines, &(&1 <> "\n")), rrules}
   end
 
   test "Deserializing calendar with timezones" do
@@ -55,7 +45,7 @@ defmodule ICal.TimezoneTest do
     # separate out the rrules as they are not stable in serialization due to map iteration order
     {calendar_parts, rrules} = ICal.to_ics(calendar) |> separate_rrules()
 
-    assert Helper.test_data("timezones_serialized") == to_string(calendar_parts)
+    assert Helper.test_data("timezones_serialized") == calendar_parts
 
     # just check the count of recurrence rules; rule serialization is tested in the recurrence tests
     assert Enum.count(rrules) == 4
