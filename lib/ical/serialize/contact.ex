@@ -6,7 +6,7 @@ defmodule ICal.Serialize.Contact do
 
   def property(%Contact{} = contact) do
     params = [] |> add_alt(contact) |> add_language(contact)
-    ["CONTACT", params, ?:, Serialize.value(contact.value), ?\n]
+    ["CONTACT", params, ?:, Serialize.value(contact.value), "\r\n"]
   end
 
   defp add_alt(params, %Contact{alternative_representation: nil}), do: params

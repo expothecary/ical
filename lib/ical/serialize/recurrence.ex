@@ -8,7 +8,7 @@ defmodule ICal.Serialize.Recurrence do
     rules =
       Enum.reduce(Map.from_struct(recurrence), [], &to_rrule_entry/2)
 
-    ["RRULE:FREQ=", Serialize.value(recurrence.frequency), rules, ?\n]
+    ["RRULE:FREQ=", Serialize.value(recurrence.frequency), rules, "\r\n"]
   end
 
   def value(_, acc), do: acc

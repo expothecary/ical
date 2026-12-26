@@ -11,9 +11,9 @@ defmodule ICal.Serialize.Event do
       |> Enum.reduce([], &serialize/2)
 
     [
-      "BEGIN:VEVENT\n",
+      "BEGIN:VEVENT\r\n",
       contents,
-      "END:VEVENT\n"
+      "END:VEVENT\r\n"
     ]
   end
 

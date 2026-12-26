@@ -11,9 +11,9 @@ defmodule ICal.Serialize.Availability do
       |> Enum.reduce([], &serialize/2)
 
     [
-      "BEGIN:VAVAILABILITY\n",
+      "BEGIN:VAVAILABILITY\r\n",
       contents,
-      "END:VAVAILABILITY\n"
+      "END:VAVAILABILITY\r\n"
     ]
   end
 

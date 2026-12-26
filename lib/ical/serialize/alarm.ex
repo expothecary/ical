@@ -6,12 +6,12 @@ defmodule ICal.Serialize.Alarm do
 
   def component(%Alarm{} = alarm) do
     [
-      "BEGIN:VALARM\n",
+      "BEGIN:VALARM\r\n",
       []
       |> add_trigger(alarm.trigger)
       |> add_action(alarm.action)
       |> Serialize.add_custom_properties(alarm.custom_properties),
-      "END:VALARM\n"
+      "END:VALARM\r\n"
     ]
   end
 
@@ -22,27 +22,27 @@ defmodule ICal.Serialize.Alarm do
   end
 
   defp add_repeat(acc, value) when value < 1, do: acc
-  defp add_repeat(acc, value), do: acc ++ ["REPEAT:", Serialize.value(value), ?\n]
+  defp add_repeat(acc, value), do: acc ++ ["REPEAT:", Serialize.value(value), "\r\n"]
 
   defp add_when(acc, on, relative_to) do
-    acc ++ ["TRIGGER", on_params(relative_to), ?:, Serialize.value(on), ?\n]
+    acc ++ ["TRIGGER", on_params(relative_to), ?:, Serialize.value(on), "\r\n"]
   end
 
   defp add_action(acc, %Alarm.Audio{} = audio) do
     (acc ++
-       ["ACTION:AUDIO\n"] ++
+       ["ACTION:AUDIO\r\n"] ++
        Enum.map(audio.attachments, &Serialize.Attachment.property/1))
     |> add_duration(audio.duration)
   end
 
   defp add_action(acc, %Alarm.Display{} = display) do
-    (acc ++ ["ACTION:DISPLAY\n"])
+    (acc ++ ["ACTION:DISPLAY\r\n"])
     |> add_description(display.description)
   end
 
   defp add_action(acc, %Alarm.Email{} = email) do
     (acc ++
-       ["ACTION:EMAIL\n"] ++
+       ["ACTION:EMAIL\r\n"] ++
        Enum.map(email.attendees, &Serialize.Attendee.property/1) ++
        Enum.map(email.attachments, &Serialize.Attachment.property/1))
     |> add_description(email.description)
@@ -50,21 +50,21 @@ defmodule ICal.Serialize.Alarm do
   end
 
   defp add_action(acc, %Alarm.Custom{} = custom) do
-    acc ++ ["ACTION:", custom.type, ?\n]
+    acc ++ ["ACTION:", custom.type, "\r\n"]
   end
 
   defp add_duration(acc, nil), do: acc
 
   defp add_duration(acc, value) do
-    acc ++ ["DURATION:", Serialize.value(value), ?\n]
+    acc ++ ["DURATION:", Serialize.value(value), "\r\n"]
   end
 
   defp add_description(acc, value) do
-    acc ++ ["DESCRIPTION:", Serialize.value(value), ?\n]
+    acc ++ ["DESCRIPTION:", Serialize.value(value), "\r\n"]
   end
 
   defp add_summary(acc, value) do
-    acc ++ ["SUMMARY:", Serialize.value(value), ?\n]
+    acc ++ ["SUMMARY:", Serialize.value(value), "\r\n"]
   end
 
   defp on_params(:start), do: ";RELATED:START"
