@@ -11,9 +11,9 @@ defmodule ICal.Serialize.Todo do
       |> Enum.reduce([], &serialize/2)
 
     [
-      "BEGIN:VTODO\n",
+      "BEGIN:VTODO\r\n",
       contents,
-      "END:VTODO\n"
+      "END:VTODO\r\n"
     ]
   end
 
@@ -29,7 +29,7 @@ defmodule ICal.Serialize.Todo do
 
   defp serialize({:percent_completed, value}, acc) do
     if value > 0 do
-      acc ++ ["PERCENT-COMPLETE:", Serialize.value(value), ?\n]
+      acc ++ ["PERCENT-COMPLETE:", Serialize.value(value), "\r\n"]
     else
       acc
     end

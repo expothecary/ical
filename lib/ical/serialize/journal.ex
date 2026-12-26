@@ -10,9 +10,9 @@ defmodule ICal.Serialize.Journal do
       |> Enum.reduce([], &serialize/2)
 
     [
-      "BEGIN:VJOURNAL\n",
+      "BEGIN:VJOURNAL\r\n",
       contents,
-      "END:VJOURNAL\n"
+      "END:VJOURNAL\r\n"
     ]
   end
 

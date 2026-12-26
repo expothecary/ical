@@ -32,20 +32,22 @@ defmodule ICal.Serialize.Calendar do
     ICal.Serialize.Todo.component(event)
   end
 
-  defp start_calendar(acc, _calendar), do: acc ++ ["BEGIN:VCALENDAR\n"]
-  defp end_calendar(acc, _calendar), do: acc ++ ["END:VCALENDAR\n"]
+  defp start_calendar(acc, _calendar), do: acc ++ ["BEGIN:VCALENDAR\r\n"]
+  defp end_calendar(acc, _calendar), do: acc ++ ["END:VCALENDAR\r\n"]
 
   defp scale(acc, %{scale: nil}), do: acc
-  defp scale(acc, calendar), do: acc ++ ["CALSCALE:", calendar.scale, ?\n]
+  defp scale(acc, calendar), do: acc ++ ["CALSCALE:", calendar.scale, "\r\n"]
 
   defp method(acc, %{method: nil}), do: acc
-  defp method(acc, calendar), do: acc ++ ["METHOD:", calendar.method, ?\n]
+  defp method(acc, calendar), do: acc ++ ["METHOD:", calendar.method, "\r\n"]
 
-  defp version(acc, %{version: nil}), do: acc ++ ["VERSION:2.0\n"]
-  defp version(acc, calendar), do: acc ++ ["VERSION:", calendar.version, ?\n]
+  defp version(acc, %{version: nil}), do: acc ++ ["VERSION:2.0\r\n"]
+  defp version(acc, calendar), do: acc ++ ["VERSION:", calendar.version, "\r\n"]
 
-  defp product_id(acc, %{product_id: nil}), do: acc ++ ["PRODID:", ICal.default_product_id(), ?\n]
-  defp product_id(acc, calendar), do: acc ++ ["PRODID:", calendar.product_id, ?\n]
+  defp product_id(acc, %{product_id: nil}),
+    do: acc ++ ["PRODID:", ICal.default_product_id(), "\r\n"]
+
+  defp product_id(acc, calendar), do: acc ++ ["PRODID:", calendar.product_id, "\r\n"]
 
   defp timezones(acc, calendar) do
     acc ++ Enum.map(calendar.timezones, &ICal.Serialize.Timezone.component/1)

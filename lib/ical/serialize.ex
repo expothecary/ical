@@ -1,11 +1,11 @@
 defmodule ICal.Serialize do
   @moduledoc false
 
-  # Escapes backslashes, commas, semicolons and newlines
+  # Escapes backslashes, commas, semicolons and newlines (LF, CRLF and a bare CR all become `\n`, so a value can never contain a raw line break)
   def value(x) when is_binary(x) do
     x
     |> String.replace(~r{([\\,;])}, "\\\\\\g{1}")
-    |> String.replace("\n", ~S"\n")
+    |> String.replace(["\r\n", "\n", "\r"], ~S"\n")
   end
 
   def value(x) when is_integer(x), do: Integer.to_string(x)
@@ -55,7 +55,7 @@ defmodule ICal.Serialize do
   end
 
   def value({:geo, {lat, lon}}) do
-    ["GEO:", to_string(lat), ?;, to_string(lon), ?\n]
+    ["GEO:", to_string(lat), ?;, to_string(lon), "\r\n"]
   end
 
   def value(x) when is_atom(x), do: x |> to_string() |> String.upcase()
@@ -75,7 +75,7 @@ defmodule ICal.Serialize do
           param_string =
             Enum.map(params, fn {key, v} -> [?;, key, ?=, value(v)] end)
 
-          acc ++ [key, param_string, ?:, v, ?\n]
+          acc ++ [key, param_string, ?:, v, "\r\n"]
 
         _, acc ->
           acc
@@ -89,37 +89,37 @@ defmodule ICal.Serialize do
       Enum.map(component, fn
         {key, params, value} ->
           param_ics = Enum.map(params, fn {key, value} -> [?;, key, ?=, value(value)] end)
-          [key, param_ics, ?:, value, ?\n]
+          [key, param_ics, ?:, value, "\r\n"]
 
         line ->
-          [line, "\n"]
+          [line, "\r\n"]
       end)
     end)
   end
 
   def date(key, %Date{} = date) do
-    [key, ";VALUE=DATE:", value(date), ?\n]
+    [key, ";VALUE=DATE:", value(date), "\r\n"]
   end
 
   def date(key, %NaiveDateTime{} = date) do
-    [key, ?:, value(date), ?\n]
+    [key, ?:, value(date), "\r\n"]
   end
 
   def date(key, %DateTime{time_zone: "Etc/UTC"} = date) do
-    [key, ?:, value(date), ?\n]
+    [key, ?:, value(date), "\r\n"]
   end
 
   def date(key, %DateTime{} = date) do
-    [key, ";TZID=", date.time_zone, ?:, value(date), ?\n]
+    [key, ";TZID=", date.time_zone, ?:, value(date), "\r\n"]
   end
 
   def kv(key, value) do
-    [key, ?:, value(value), ?\n]
+    [key, ?:, value(value), "\r\n"]
   end
 
   # create a key/value pair with a comma-separated list
   def to_comma_list_kv(key, values) do
-    [key, ":", to_comma_list(values), "\n"]
+    [key, ":", to_comma_list(values), "\r\n"]
   end
 
   # creates a conformant comma-separated list

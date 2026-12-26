@@ -70,5 +70,5 @@ defmodule ICal.Serialize.Attendee do
     acc ++ [";DIR=\"", Serialize.escaped_quotes(dir), ?"]
   end
 
-  defp serialize_name(acc, %{name: name}), do: acc ++ [?:, name, ?\n]
+  defp serialize_name(acc, %{name: name}), do: acc ++ [?:, name, "\r\n"]
 end

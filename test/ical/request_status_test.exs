@@ -98,7 +98,7 @@ defmodule ICal.RequestStatusTest do
   end
 
   test "Serializing a request status" do
-    assert "REQUEST-STATUS;LANGUAGE=de:3.7;Invalid calendar user;ATTENDEE:mailto:jsmith@example.com\n" =
+    assert "REQUEST-STATUS;LANGUAGE=de:3.7;Invalid calendar user;ATTENDEE:mailto:jsmith@example.com\r\n" =
              %ICal.RequestStatus{
                code: {3, 7},
                description: "Invalid calendar user",
@@ -108,7 +108,7 @@ defmodule ICal.RequestStatusTest do
              |> ICal.Serialize.RequestStatus.property()
              |> to_string()
 
-    assert "REQUEST-STATUS:3.7;Invalid calendar user;ATTENDEE:mailto:jsmith@example.com\n" =
+    assert "REQUEST-STATUS:3.7;Invalid calendar user;ATTENDEE:mailto:jsmith@example.com\r\n" =
              %ICal.RequestStatus{
                code: {3, 7},
                description: "Invalid calendar user",
@@ -117,7 +117,7 @@ defmodule ICal.RequestStatusTest do
              |> ICal.Serialize.RequestStatus.property()
              |> to_string()
 
-    assert "REQUEST-STATUS:3.7;Invalid calendar user\n" =
+    assert "REQUEST-STATUS:3.7;Invalid calendar user\r\n" =
              %ICal.RequestStatus{
                code: {3, 7},
                description: "Invalid calendar user"
@@ -125,14 +125,14 @@ defmodule ICal.RequestStatusTest do
              |> ICal.Serialize.RequestStatus.property()
              |> to_string()
 
-    assert "REQUEST-STATUS:3.7\n" =
+    assert "REQUEST-STATUS:3.7\r\n" =
              %ICal.RequestStatus{
                code: {3, 7}
              }
              |> ICal.Serialize.RequestStatus.property()
              |> to_string()
 
-    assert "REQUEST-STATUS:3.1.4\n" =
+    assert "REQUEST-STATUS:3.1.4\r\n" =
              %ICal.RequestStatus{
                code: {3, 1, 4}
              }

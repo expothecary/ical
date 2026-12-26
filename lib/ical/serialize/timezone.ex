@@ -15,24 +15,24 @@ defmodule ICal.Serialize.Timezone do
       |> Serialize.add_custom_properties(timezone.custom_properties)
 
     [
-      "BEGIN:VTIMEZONE\n",
+      "BEGIN:VTIMEZONE\r\n",
       contents,
-      "END:VTIMEZONE\n"
+      "END:VTIMEZONE\r\n"
     ]
   end
 
-  defp add_id(acc, %{id: id}), do: acc ++ ["TZID:", id, ?\n]
+  defp add_id(acc, %{id: id}), do: acc ++ ["TZID:", id, "\r\n"]
 
   defp add_modified(acc, %{modified: nil}), do: acc
 
   defp add_modified(acc, %{modified: date}) do
-    acc ++ ["LAST-MODIFIED:", Serialize.value(date), ?\n]
+    acc ++ ["LAST-MODIFIED:", Serialize.value(date), "\r\n"]
   end
 
   defp add_url(acc, %{url: nil}), do: acc
 
   defp add_url(acc, %{url: url}) do
-    acc ++ ["TZURL:", Serialize.value(url), ?\n]
+    acc ++ ["TZURL:", Serialize.value(url), "\r\n"]
   end
 
   defp add_properties(acc, type, definitions) do
@@ -41,13 +41,13 @@ defmodule ICal.Serialize.Timezone do
         [
           "BEGIN:",
           type,
-          "\nDTSTART:",
+          "\r\nDTSTART:",
           Serialize.value(definition.dtstart),
-          "\nTZOFFSETFROM:",
+          "\r\nTZOFFSETFROM:",
           Serialize.value(offsets.from),
-          "\nTZOFFSETTO:",
+          "\r\nTZOFFSETTO:",
           Serialize.value(offsets.to),
-          ?\n
+          "\r\n"
         ]
         |> add_recurrence_rule(definition)
         |> add_rdates(definition)
@@ -65,19 +65,19 @@ defmodule ICal.Serialize.Timezone do
   end
 
   defp add_rdates(acc, %{rdates: rdates}) do
-    acc ++ Enum.map(rdates, fn rdate -> ["RDATE:", Serialize.value(rdate), ?\n] end)
+    acc ++ Enum.map(rdates, fn rdate -> ["RDATE:", Serialize.value(rdate), "\r\n"] end)
   end
 
   defp add_names(acc, %{names: names}) do
-    acc ++ Enum.map(names, fn name -> ["TZNAME:", Serialize.value(name), ?\n] end)
+    acc ++ Enum.map(names, fn name -> ["TZNAME:", Serialize.value(name), "\r\n"] end)
   end
 
   defp add_comments(acc, %{comments: comments}) do
     acc ++
-      Enum.map(comments, fn comment -> ["COMMENT:", Serialize.value(comment), ?\n] end)
+      Enum.map(comments, fn comment -> ["COMMENT:", Serialize.value(comment), "\r\n"] end)
   end
 
   defp add_property_closing(acc, type) do
-    acc ++ ["END:", type, ?\n]
+    acc ++ ["END:", type, "\r\n"]
   end
 end

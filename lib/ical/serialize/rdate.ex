@@ -43,26 +43,26 @@ defmodule ICal.Serialize.Rdate do
   end
 
   defp to_rdate_ics({:dates, periods}, acc) do
-    acc ++ ["RDATE;VALUE=DATE:", Enum.intersperse(periods, ?,), ?\n]
+    acc ++ ["RDATE;VALUE=DATE:", Enum.intersperse(periods, ?,), "\r\n"]
   end
 
   defp to_rdate_ics({:floating_datetime, periods}, acc) do
-    acc ++ ["RDATE:", Enum.intersperse(periods, ?,), ?\n]
+    acc ++ ["RDATE:", Enum.intersperse(periods, ?,), "\r\n"]
   end
 
   defp to_rdate_ics({{:periods, "Etc/UTC"}, periods}, acc) do
-    acc ++ ["RDATE;VALUE=PERIOD:", Enum.intersperse(periods, ?,), ?\n]
+    acc ++ ["RDATE;VALUE=PERIOD:", Enum.intersperse(periods, ?,), "\r\n"]
   end
 
   defp to_rdate_ics({{:periods, tz}, periods}, acc) do
-    acc ++ ["RDATE;VALUE=PERIOD;TZID=", tz, ?:, Enum.intersperse(periods, ?,), ?\n]
+    acc ++ ["RDATE;VALUE=PERIOD;TZID=", tz, ?:, Enum.intersperse(periods, ?,), "\r\n"]
   end
 
   defp to_rdate_ics({"Etc/UTC", dates}, acc) do
-    acc ++ ["RDATE:", Enum.intersperse(dates, ?,), ?\n]
+    acc ++ ["RDATE:", Enum.intersperse(dates, ?,), "\r\n"]
   end
 
   defp to_rdate_ics({tz, dates}, acc) do
-    acc ++ ["RDATE;TZID=", tz, ?:, Enum.intersperse(dates, ?,), ?\n]
+    acc ++ ["RDATE;TZID=", tz, ?:, Enum.intersperse(dates, ?,), "\r\n"]
   end
 end
