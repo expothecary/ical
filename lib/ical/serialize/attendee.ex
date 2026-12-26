@@ -55,19 +55,19 @@ defmodule ICal.Serialize.Attendee do
   defp serialize_sent_by(acc, %{sent_by: nil}), do: acc
 
   defp serialize_sent_by(acc, %{sent_by: sent_by}) do
-    acc ++ [";SENT-BY=\"", Serialize.escaped_quotes(sent_by), ?"]
+    acc ++ [";SENT-BY=", Serialize.to_quoted_value(sent_by)]
   end
 
   defp serialize_cname(acc, %{cname: nil}), do: acc
 
   defp serialize_cname(acc, %{cname: cname}) do
-    acc ++ [";CN=\"", Serialize.escaped_quotes(cname), ?"]
+    acc ++ [";CN=", Serialize.to_quoted_value(cname)]
   end
 
   defp serialize_dir(acc, %{dir: nil}), do: acc
 
   defp serialize_dir(acc, %{dir: dir}) do
-    acc ++ [";DIR=\"", Serialize.escaped_quotes(dir), ?"]
+    acc ++ [";DIR=", Serialize.to_quoted_value(dir)]
   end
 
   defp serialize_name(acc, %{name: name}), do: acc ++ [?:, name, ?\n]

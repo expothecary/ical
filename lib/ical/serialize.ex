@@ -73,7 +73,7 @@ defmodule ICal.Serialize do
       fn
         {key, %{params: params, value: v}}, acc when is_binary(key) ->
           param_string =
-            Enum.map(params, fn {key, v} -> [?;, key, ?=, value(v)] end)
+            Enum.map(params, fn {key, v} -> [?;, key, ?=, param_value(v)] end)
 
           acc ++ [key, param_string, ?:, v, ?\n]
 
@@ -88,7 +88,7 @@ defmodule ICal.Serialize do
     |> Enum.map(fn component ->
       Enum.map(component, fn
         {key, params, value} ->
-          param_ics = Enum.map(params, fn {key, value} -> [?;, key, ?=, value(value)] end)
+          param_ics = Enum.map(params, fn {key, value} -> [?;, key, ?=, param_value(value)] end)
           [key, param_ics, ?:, value, ?\n]
 
         line ->
@@ -130,7 +130,8 @@ defmodule ICal.Serialize do
   end
 
   def to_quoted_value(value) do
-    [?", escaped_quotes(value), ?"]
+    {encoded, _} = encode_param(value, <<>>, false)
+    [?", encoded, ?"]
   end
 
   # creates a conformant comma-separated list
@@ -140,7 +141,34 @@ defmodule ICal.Serialize do
     |> Enum.intersperse(",")
   end
 
-  def escaped_quotes(x) do
-    String.replace(x, ~S|"|, ~S|\"|)
+  # A parameter value as RFC 5545 section 3.2 writes it: in double quotes when it holds `,` `;` or `:` (a backslash is no escape there), with `^`, `"` and line breaks encoded as RFC 6868 (`^^`, `^'`, `^n`). A value that is not text goes through `value/1`.
+  def param_value(x) when is_binary(x) do
+    case encode_param(x, <<>>, false) do
+      {encoded, true} -> [?", encoded, ?"]
+      {encoded, false} -> encoded
+    end
   end
+
+  def param_value(x), do: value(x)
+
+  # one pass that RFC 6868 encodes and notes whether the value needs quotes. It copies byte by byte, which keeps multibyte characters whole as none of their bytes is one matched here
+  defp encode_param(<<>>, acc, quote?), do: {acc, quote?}
+
+  defp encode_param(<<"\r\n", rest::binary>>, acc, quote?),
+    do: encode_param(rest, <<acc::binary, "^n">>, quote?)
+
+  defp encode_param(<<byte, rest::binary>>, acc, quote?) when byte in [?\n, ?\r],
+    do: encode_param(rest, <<acc::binary, "^n">>, quote?)
+
+  defp encode_param(<<?^, rest::binary>>, acc, quote?),
+    do: encode_param(rest, <<acc::binary, "^^">>, quote?)
+
+  defp encode_param(<<?", rest::binary>>, acc, quote?),
+    do: encode_param(rest, <<acc::binary, "^'">>, quote?)
+
+  defp encode_param(<<byte, rest::binary>>, acc, _quote?) when byte in [?,, ?;, ?:],
+    do: encode_param(rest, <<acc::binary, byte>>, true)
+
+  defp encode_param(<<byte, rest::binary>>, acc, quote?),
+    do: encode_param(rest, <<acc::binary, byte>>, quote?)
 end

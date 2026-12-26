@@ -254,10 +254,10 @@ defmodule ICal.Deserialize do
 
     case value do
       {:next_param, value} ->
-        params(data, <<>>, Map.put(params, key, value))
+        params(data, <<>>, Map.put(params, key, decode_param(value)))
 
       value ->
-        {data, Map.put(params, key, value)}
+        {data, Map.put(params, key, decode_param(value))}
     end
   end
 
@@ -359,9 +359,27 @@ defmodule ICal.Deserialize do
     param_value_quoted(data, append(val, c))
   end
 
+  # RFC 6868: `^^`, `^'` and `^n` in a parameter value stand for `^`, `"` and a line break; any other `^` is kept. Run on the whole value, after it is unfolded, as a fold may fall inside a sequence. Most values have no `^`, and are returned as they are.
+  defp decode_param(value) do
+    case :binary.match(value, "^") do
+      :nomatch -> value
+      _ -> decode_param(value, <<>>)
+    end
+  end
+
+  defp decode_param(<<>>, acc), do: acc
+  defp decode_param(<<"^^", rest::binary>>, acc), do: decode_param(rest, <<acc::binary, ?^>>)
+  defp decode_param(<<"^'", rest::binary>>, acc), do: decode_param(rest, <<acc::binary, ?">>)
+  defp decode_param(<<"^n", rest::binary>>, acc), do: decode_param(rest, <<acc::binary, ?\n>>)
+
+  defp decode_param(<<byte, rest::binary>>, acc),
+    do: decode_param(rest, <<acc::binary, byte>>)
+
   # since it may be a quoted *list*, check to see if there is a list started
   # and if so add the value to the key
   defp add_quoted_value_to_params(params, key, val, default) do
+    val = decode_param(val)
+
     case Map.get(params, key, default) do
       acc when is_list(acc) ->
         Map.put(params, key, acc ++ [val])
