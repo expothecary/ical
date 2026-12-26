@@ -60,4 +60,13 @@ defmodule ICal.TimezoneTest do
     # just check the count of recurrence rules; rule serialization is tested in the recurrence tests
     assert Enum.count(rrules) == 4
   end
+
+  test "a parsed calendar with timezones serializes and parses back to the same timezones" do
+    calendar = "timezones" |> Helper.test_data() |> ICal.from_ics()
+    assert Enum.count(calendar.timezones) == 5
+
+    serialized = calendar |> ICal.to_ics() |> IO.iodata_to_binary()
+
+    assert ICal.from_ics(serialized).timezones == calendar.timezones
+  end
 end
