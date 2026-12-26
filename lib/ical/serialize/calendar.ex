@@ -3,11 +3,24 @@ defmodule ICal.Serialize.Calendar do
 
   alias ICal.Serialize
 
-  def to_ics(components) when is_list(components) do
-    Enum.map(components, &to_ics/1)
+  @max_line_octets 75
+
+  def to_ics(component_or_list, opts \\ [])
+
+  def to_ics(components, opts) when is_list(components) do
+    Enum.map(components, &to_ics(&1, opts))
   end
 
-  def to_ics(%ICal{} = calendar) do
+  def to_ics(component, opts) do
+    iodata = serialize(component)
+
+    # folding needs each line whole (its name, parameters and value), so only then is the output rendered into one binary
+    if opts[:fold],
+      do: iodata |> IO.iodata_to_binary() |> fold(@max_line_octets),
+      else: iodata
+  end
+
+  defp serialize(%ICal{} = calendar) do
     []
     |> start_calendar(calendar)
     |> scale(calendar)
@@ -24,12 +37,39 @@ defmodule ICal.Serialize.Calendar do
     |> end_calendar(calendar)
   end
 
-  def to_ics(%ICal.Event{} = event) do
+  defp serialize(%ICal.Event{} = event) do
     ICal.Serialize.Event.component(event)
   end
 
-  def to_ics(%ICal.Todo{} = event) do
+  defp serialize(%ICal.Todo{} = event) do
     ICal.Serialize.Todo.component(event)
+  end
+
+  # RFC 5545 section 3.1: cuts CRLF-ended lines longer than `max` octets, `max` being what is left for the current one (a continuation starts with a space, so it holds one octet less). `byte_slice` drops a character that the limit would split.
+  defp fold("", _max), do: []
+
+  defp fold(text, max) do
+    case :binary.match(text, "\r\n", scope: {0, min(byte_size(text), max + 2)}) do
+      {at, 2} ->
+        length = at + 2
+        <<line::binary-size(^length), rest::binary>> = text
+        [line | fold(rest, @max_line_octets)]
+
+      :nomatch ->
+        size =
+          case byte_size(String.byte_slice(text, 0, max)) do
+            # only bytes that are not UTF-8 can leave nothing
+            0 -> min(byte_size(text), max)
+            size -> size
+          end
+
+        <<chunk::binary-size(^size), rest::binary>> = text
+
+        case rest do
+          "" -> [chunk]
+          _ -> [chunk, "\r\n " | fold(rest, @max_line_octets - 1)]
+        end
+    end
   end
 
   defp start_calendar(acc, _calendar), do: acc ++ ["BEGIN:VCALENDAR\r\n"]

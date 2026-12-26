@@ -17,48 +17,13 @@ defmodule ICal.SerializeTest do
   end
 
   describe "RFC 5545 section 3.1 line endings" do
-    # an event with a long multibyte description and an alarm, a todo and a time zone
-    defp calendar_with_components do
-      timezone = ICal.Test.Fixtures.timezone("America/New_York3")
-      # without a duration, which `to_ics` does not yet write for a display alarm
-      alarm = ICal.Test.Fixtures.alarm(:display)
-      alarm = %{alarm | action: %{alarm.action | duration: nil}}
-
-      %ICal{
-        product_id: ICal.default_product_id(),
-        # a list, as `to_ics` cannot yet serialize the map by id that a parsed calendar holds
-        timezones: [timezone],
-        events: [
-          %ICal.Event{
-            uid: "event",
-            summary: "Event",
-            dtstamp: ~U[2015-12-24 08:00:00Z],
-            dtstart: ~U[2015-12-24 08:30:00Z],
-            dtend: ~U[2015-12-24 08:45:00Z],
-            description: "First line\n" <> String.duplicate("é€😀 ", 40),
-            alarms: [alarm]
-          }
-        ],
-        todos: [
-          %ICal.Todo{
-            uid: "todo",
-            summary: "Todo",
-            dtstamp: ~U[2015-12-24 08:00:00Z],
-            due: ~U[2015-12-25 08:00:00Z],
-            priority: 1,
-            percent_completed: 50
-          }
-        ]
-      }
-    end
-
     defp assert_crlf_only(ics) do
       assert String.ends_with?(ics, "\r\n")
       refute ics |> String.replace("\r\n", "") |> String.contains?(["\n", "\r"])
     end
 
     test "every line of every component ends with CRLF and none with a bare LF" do
-      calendar = calendar_with_components()
+      calendar = ICal.Test.Fixtures.calendar(:with_components)
 
       calendar = %{
         calendar
@@ -81,7 +46,7 @@ defmodule ICal.SerializeTest do
     end
 
     test "a calendar with several components parses back to the same calendar" do
-      calendar = calendar_with_components()
+      calendar = ICal.Test.Fixtures.calendar(:with_components)
 
       [timezone] = calendar.timezones
 

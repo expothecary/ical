@@ -11,20 +11,23 @@ defmodule ICal.Deserialize.Calendar do
   end
 
   def from_ics(data) when is_binary(data) do
-    {_ending, calendar} = next(data, %ICal{})
+    {_ending, calendar} = data |> unfold() |> next(%ICal{})
     calendar
   end
 
   # an unclosed component reads through to the end of the data, so data that
   # ends before END:VCALENDAR is truncated wherever it was cut
   def from_binary(<<"BEGIN:VCALENDAR", data::binary>>) do
-    case next(data, %ICal{}) do
+    case data |> unfold() |> next(%ICal{}) do
       {:complete, calendar} -> {:ok, calendar}
       {:incomplete, _calendar} -> {:error, :incomplete_calendar}
     end
   end
 
   def from_binary(data) when is_binary(data), do: {:error, :not_a_calendar}
+
+  # RFC 5545 section 3.1: lines are unfolded before they are parsed, as a fold may fall anywhere, eg. inside a property name or an escape
+  defp unfold(data), do: :binary.replace(data, ["\r\n ", "\r\n\t", "\n ", "\n\t"], "", [:global])
 
   def next(<<>>, calendar), do: {:incomplete, calendar}
   def next(<<?\n, data::binary>>, calendar), do: next(data, calendar)
