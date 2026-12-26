@@ -107,13 +107,13 @@ defmodule ICal.Serialize.Component do
       defp serialize({:status, value}, acc) do
         acc ++
           case value do
-            :tentative -> ["STATUS:TENTATIVE\n"]
-            :confirmed -> ["STATUS:CONFIRMED\n"]
-            :cancelled -> ["STATUS:CANCELLED\n"]
-            :needs_action -> ["STATUS:NEEDS-ACTION\n"]
-            :in_process -> ["STATUS:IN-PROCESS\n"]
-            :draft -> ["STATUS:DRAFT\n"]
-            :final -> ["STATUS:FINAL\n"]
+            :tentative -> ["STATUS:TENTATIVE\r\n"]
+            :confirmed -> ["STATUS:CONFIRMED\r\n"]
+            :cancelled -> ["STATUS:CANCELLED\r\n"]
+            :needs_action -> ["STATUS:NEEDS-ACTION\r\n"]
+            :in_process -> ["STATUS:IN-PROCESS\r\n"]
+            :draft -> ["STATUS:DRAFT\r\n"]
+            :final -> ["STATUS:FINAL\r\n"]
             value -> [ICal.Serialize.kv("STATUS", to_string(value))]
           end
       end

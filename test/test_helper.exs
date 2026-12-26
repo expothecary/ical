@@ -21,6 +21,13 @@ defmodule ICal.Test.Helper do
     "-//Elixir ICal//v#{version}//#{custom_vendor}//EN"
   end
 
+  @doc "Serialized output with the LF line endings of the fixtures, so tests compare content rather than RFC 5545 section 3.1 line endings"
+  def to_lf(ics) do
+    ics
+    |> to_string()
+    |> String.replace("\r\n", "\n")
+  end
+
   @doc "Times a function"
   @spec time(fun, label :: String.t()) :: term
   def time(function, label \\ "") do
@@ -54,7 +61,9 @@ defmodule ICal.Test.Helper do
       def assert_fully_contains(ics, expected) do
         # since the PRODID changes between versions, just filter that out of both datasets
         ics =
-          String.split(ics, "\n", trim: true)
+          ics
+          |> Helper.to_lf()
+          |> String.split("\n", trim: true)
           |> Enum.reject(fn line -> String.starts_with?(line, "PRODID") end)
 
         lines =

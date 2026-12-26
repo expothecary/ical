@@ -17,6 +17,6 @@ defmodule ICal.Serialize.Attachment do
         :base8 -> [";ENCODING=8BIT;VALUE=BINARY:", attachment.data]
       end
 
-    ["ATTACH", params, value_with_extra_params, ?\n]
+    ["ATTACH", params, value_with_extra_params, "\r\n"]
   end
 end

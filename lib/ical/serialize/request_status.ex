@@ -10,7 +10,7 @@ defmodule ICal.Serialize.RequestStatus do
       code(request_status),
       description(request_status),
       exception(request_status),
-      ?\n
+      "\r\n"
     ]
   end
 
