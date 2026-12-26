@@ -38,6 +38,7 @@ defmodule ICal.Serialize.Alarm do
   defp add_action(acc, %Alarm.Display{} = display) do
     (acc ++ ["ACTION:DISPLAY\n"])
     |> add_description(display.description)
+    |> add_duration(display.duration)
   end
 
   defp add_action(acc, %Alarm.Email{} = email) do
@@ -47,6 +48,7 @@ defmodule ICal.Serialize.Alarm do
        Enum.map(email.attachments, &Serialize.Attachment.property/1))
     |> add_description(email.description)
     |> add_summary(email.summary)
+    |> add_duration(email.duration)
   end
 
   defp add_action(acc, %Alarm.Custom{} = custom) do
