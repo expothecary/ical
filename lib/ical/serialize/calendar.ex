@@ -47,6 +47,12 @@ defmodule ICal.Serialize.Calendar do
   defp product_id(acc, %{product_id: nil}), do: acc ++ ["PRODID:", ICal.default_product_id(), ?\n]
   defp product_id(acc, calendar), do: acc ++ ["PRODID:", calendar.product_id, ?\n]
 
+  # parsed calendars hold a map by id, which is sorted so that the output is stable
+  defp timezones(acc, %{timezones: %{} = by_id} = calendar) do
+    sorted = by_id |> Enum.sort() |> Enum.map(fn {_id, timezone} -> timezone end)
+    timezones(acc, %{calendar | timezones: sorted})
+  end
+
   defp timezones(acc, calendar) do
     acc ++ Enum.map(calendar.timezones, &ICal.Serialize.Timezone.component/1)
   end
